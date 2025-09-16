@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tienda de Libros — Venta Online</title>
+  <style>
+    /* Reset ligero */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; background: linear-gradient(180deg,#f6f8fb,#eef4fb); color:#072233}
+
+    /* Barra superior */
+    header{background:linear-gradient(90deg,#0ea5a4,#60a5fa);padding:12px 18px;color:white;display:flex;align-items:center;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{font-size:18px}
+    .tagline{font-size:13px;opacity:0.95}
+
+    /* Layout */
+    .container{max-width:1150px;margin:22px auto;padding:0 16px}
+    .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .controls{display:flex;gap:8px;align-items:center}
+    input[type=search]{padding:10px 12px;border-radius:10px;border:1px solid rgba(7,34,51,0.08);min-width:220px}
+    select{padding:10px;border-radius:10px;border:1px solid rgba(7,34,51,0.08)}
+
+    /* grid de productos */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{background:white;border-radius:12px;padding:12px;border:1px solid rgba(7,34,51,0.04);box-shadow:0 6px 16px rgba(2,6,23,0.04);display:flex;flex-direction:column}
+    .cover{height:220px;border-radius:8px;margin-bottom:10px;background:#f3f7fb;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .cover img{width:100%;height:100%;object-fit:cover}
+    .title{font-weight:700;margin-bottom:6px}
+    .meta{font-size:13px;color:#3b5566;margin-bottom:8px}
+    .price{margin-top:auto;font-weight:800}
+    .actions{display:flex;gap:8px;margin-top:10px}
+    .btn{cursor:pointer;padding:8px 10px;border-radius:8px;border:0;background:linear-gradient(90deg,#06b6d4,#3b82f6);color:white;font-weight:700}
+    .btn.ghost{background:transparent;border:1px solid rgba(7,34,51,0.06);color:#073045}
+
+    /* carrito */
+    .cart-btn{position:relative}
+    .cart-count{position:absolute;top:-6px;right:-6px;background:#ef4444;color:white;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+
+    /* barra lateral (carrito) */
+    .sidebar{position:fixed;right:18px;top:84px;width:360px;max-height:70vh;background:white;border-radius:12px;box-shadow:0 20px 40px rgba(2,6,23,0.12);overflow:auto;border:1px solid rgba(7,34,51,0.04);padding:12px;display:flex;flex-direction:column;gap:8px}
+    .sidebar h3{margin-bottom:6px}
+    .cart-item{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;border:1px solid rgba(7,34,51,0.03)}
+    .cart-item img{width:48px;height:64px;object-fit:cover;border-radius:4px}
+    .cart-item .info{flex:1}
+    .cart-item .info .name{font-weight:700}
+    .cart-item .qty{display:flex;gap:6px;align-items:center}
+    .qty button{padding:6px;border-radius:6px;border:1px solid rgba(7,34,51,0.05);background:transparent;cursor:pointer}
+    .checkout{margin-top:8px;padding:10px;border-radius:10px;background:linear-gradient(90deg,#10b981,#06b6d4);color:white;font-weight:800;border:0}
+
+    /* formulario para añadir libros (opcional) */
+    .admin{margin-top:18px;padding:12px;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f7fbff);border:1px solid rgba(7,34,51,0.04)}
+    .admin label{font-size:13px;color:#334e6b}
+    .admin input, .admin textarea{width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid rgba(7,34,51,0.06)}
+    .admin .row{display:flex;gap:8px}
+
+    /* footer */
+    footer{margin-top:28px;text-align:center;color:#5b7b8f;font-size:13px;padding-bottom:60px}
+
+    /* responsive */
+    @media (max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)} .sidebar{position:static;width:100%;max-height:none;order:3;margin-top:16px}}
+    @media (max-width:700px){.grid{grid-template-columns:1fr} header{flex-direction:column;align-items:flex-start} .toolbar{flex-direction:column;align-items:flex-start;gap:10px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">📚</div>
+      <div>
+        <h1>Tienda de Libros</h1>
+        <div class="tagline">Compra libros fáciles y rápido</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="toolbar">
+      <div class="controls">
+        <input id="search" type="search" placeholder="Buscar título, autor o género...">
+        <select id="sort">
+          <option value="relevance">Más relevantes</option>
+          <option value="title">Título (A-Z)</option>
+          <option value="price-asc">Precio (menor)</option>
+          <option value="price-desc">Precio (mayor)</option>
+        </select>
+        <button id="resetBtn" class="btn ghost">Restablecer catálogo</button>
+      </div>
+
+      <div>
+        <button id="viewCatalog" class="btn ghost" style="margin-right:8px">Ver catálogo JSON</button>
+        <button id="cartToggle" class="btn cart-btn">Carrito <span id="cartCount" class="cart-count">0</span></button>
+      </div>
+    </div>
+
+    <section id="catalog" class="grid"></section>
+
+    <!-- Sidebar carrito -->
+    <aside id="sidebar" class="sidebar" style="display:none">
+      <h3>Carrito</h3>
+      <div id="cartList"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <div class="muted">Total:</div>
+        <div id="cartTotal" style="font-weight:900">Bs. 0.00</div>
+      </div>
+      <button id="checkout" class="checkout">Realizar compra (simulado)</button>
+      <button id="clearCart" class="btn ghost" style="margin-top:8px">Vaciar carrito</button>
+
+      <div class="admin">
+        <h4>Agregar libro (admin)</h4>
+        <form id="addForm">
+          <label>Título</label>
+          <input id="bTitle" required>
+          <label>Autor</label>
+          <input id="bAuthor">
+          <label>Género</label>
+          <input id="bGenre">
+          <div class="row">
+            <div style="flex:1">
+              <label>Año</label>
+              <input id="bYear" type="number">
+            </div>
+            <div style="flex:1">
+              <label>Precio (Bs.)</label>
+              <input id="bPrice" type="number" step="0.01">
+            </div>
+          </div>
+          <label>URL portada (opcional)</label>
+          <input id="bCover">
+          <label>Descripción</label>
+          <textarea id="bDesc"></textarea>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button class="btn" type="submit">Añadir libro</button>
+            <button id="importSample" class="btn ghost" type="button">Cargar ejemplo</button>
+          </div>
+        </form>
+      </div>
+
+    </aside>
+
+    <div id="jsonModal" style="display:none"></div>
+  </div>
+
+  <footer>
+    Plantilla de la tienda de libros — archivo único (HTML + CSS + JS). Abre en el navegador y comparte.
+  </footer>
+
+  <script>
+    // Datos iniciales (ejemplo)
+    const SAMPLE = [
+      {id:'b1', title:'Cien años de soledad', author:'Gabriel García Márquez', genre:'Realismo mágico', year:1967, price:120, cover:'https://upload.wikimedia.org/wikipedia/commons/3/3c/Cien_an_os_de_soledad.jpg', desc:'Una obra maestra de la literatura latinoamericana.'},
+      {id:'b2', title:'Don Quijote de la Mancha', author:'Miguel de Cervantes', genre:'Clásico', year:1605, price:180, cover:'https://upload.wikimedia.org/wikipedia/commons/9/9c/Don_Quijote_de_la_Mancha_1st_ed_cover.jpg', desc:'La historia del ingenioso hidalgo...'},
+      {id:'b3', title:'El principito', author:'Antoine de Saint-Exupéry', genre:'Infantil', year:1943, price:80, cover:'https://upload.wikimedia.org/wikipedia/commons/6/65/Le_Petit_Prince.JPG', desc:'Un pequeño libro con grandes enseñanzas.'},
+      {id:'b4', title:'La sombra del viento', author:'Carlos Ruiz Zafón', genre:'Misterio', year:2001, price:150, cover:'', desc:'Novela sobre libros, amor y misterio en Barcelona.'}
+    ];
+
+    const LS_CATALOG = 'tienda_libros_catalog';
+    const LS_CART = 'tienda_libros_cart';
+
+    let catalog = [];
+    let cart = {};// id -> qty
+
+    // DOM
+    const catalogEl = document.getElementById('catalog');
+    const searchEl = document.getElementById('search');
+    const sortEl = document.getElementById('sort');
+    const cartToggle = document.getElementById('cartToggle');
+    const sidebar = document.getElementById('sidebar');
+    const cartCount = document.getElementById('cartCount');
+    const cartList = document.getElementById('cartList');
+    const cartTotal = document.getElementById('cartTotal');
+    const checkoutBtn = document.getElementById('checkout');
+    const clearCartBtn = document.getElementById('clearCart');
+
+    // helpers
+    function saveCatalog(){ localStorage.setItem(LS_CATALOG, JSON.stringify(catalog)); }
+    function loadCatalog(){ try{ catalog = JSON.parse(localStorage.getItem(LS_CATALOG)) || SAMPLE.slice(); }catch(e){ catalog = SAMPLE.slice(); } }
+    function saveCart(){ localStorage.setItem(LS_CART, JSON.stringify(cart)); }
+    function loadCart(){ try{ cart = JSON.parse(localStorage.getItem(LS_CART)) || {}; }catch(e){ cart = {}; } }
+
+    function formatPrice(v){ return 'Bs. '+Number(v||0).toFixed(2); }
+
+    // render catálogo
+    function renderCatalog(){
+      const q = (searchEl.value||'').toLowerCase().trim();
+      let out = catalog.slice();
+      const s = sortEl.value;
+      if(s==='title') out.sort((a,b)=>a.title.localeCompare(b.title));
+      if(s==='price-asc') out.sort((a,b)=>a.price - b.price);
+      if(s==='price-desc') out.sort((a,b)=>b.price - a.price);
+
+      if(q){ out = out.filter(b=> (b.title||'').toLowerCase().includes(q) || (b.author||'').toLowerCase().includes(q) || (b.genre||'').toLowerCase().includes(q)); }
+
+      catalogEl.innerHTML = '';
+      out.forEach(book=>{
+        const el = document.createElement('article'); el.className='card';
+        el.innerHTML = `
+          <div class="cover">${book.cover?'<img src="'+book.cover+'" alt="'+escapeHtml(book.title)+'">':'<div style="padding:12px;text-align:center;color:#678399">Portada no disponible</div>'}</div>
+          <div class="title">${escapeHtml(book.title)}</div>
+          <div class="meta">${escapeHtml(book.author)} • ${escapeHtml(book.genre)} ${book.year? '• '+book.year : ''}</div>
+          <div class="muted">${escapeHtml(book.desc||'')}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+            <div class="price">${formatPrice(book.price)}</div>
+            <div class="actions">
+              <button class="btn" data-action="buy" data-id="${book.id}">Añadir</button>
+              <button class="btn ghost" data-action="details" data-id="${book.id}">Detalles</button>
+            </div>
+          </div>
+        `;
+        catalogEl.appendChild(el);
+      });
+
+      // attach events
+      catalogEl.querySelectorAll('[data-action=buy]').forEach(btn=>btn.addEventListener('click', ()=>{
+        const id = btn.dataset.id; addToCart(id); updateCartUI();
+      }));
+      catalogEl.querySelectorAll('[data-action=details]').forEach(btn=>btn.addEventListener('click', ()=>{
+        const id = btn.dataset.id; showDetails(id);
+      }));
+    }
+
+    function escapeHtml(s){ if(!s) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;"); }
+
+    // cart functions
+    function addToCart(id, qty=1){ cart[id] = (cart[id]||0) + qty; saveCart(); }
+    function removeFromCart(id){ delete cart[id]; saveCart(); }
+    function changeQty(id, qty){ if(qty<=0) removeFromCart(id); else cart[id]=qty; saveCart(); }
+
+    function updateCartUI(){
+      // count
+      const count = Object.values(cart).reduce((s,n)=>s+n,0);
+      cartCount.textContent = count;
+
+      // list
+      cartList.innerHTML = '';
+      let total = 0;
+      for(const id of Object.keys(cart)){
+        const book = catalog.find(b=>b.id===id);
+        if(!book) continue;
+        const qty = cart[id];
+        total += qty * (book.price||0);
+        const node = document.createElement('div'); node.className='cart-item';
+        node.innerHTML = `
+          <img src="${book.cover||''}" alt="${escapeHtml(book.title)}" onerror="this.style.display='none'">
+          <div class="info">
+            <div class="name">${escapeHtml(book.title)}</div>
+            <div class="muted">${escapeHtml(book.author)} • ${formatPrice(book.price)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <div class="qty">
+              <button data-action="dec" data-id="${id}">-</button>
+              <div style="padding:6px">${qty}</div>
+              <button data-action="inc" data-id="${id}">+</button>
+            </div>
+            <button data-action="remove" data-id="${id}" style="font-size:12px;border:0;background:transparent;color:#ef4444;cursor:pointer">Eliminar</button>
+          </div>
+        `;
+        cartList.appendChild(node);
+      }
+      cartTotal.textContent = formatPrice(total);
+
+      // attach events
+      cartList.querySelectorAll('[data-action=inc]').forEach(b=>b.addEventListener('click', ()=>{ const id=b.dataset.id; changeQty(id, cart[id]+1); updateCartUI(); }));
+      cartList.querySelectorAll('[data-action=dec]').forEach(b=>b.addEventListener('click', ()=>{ const id=b.dataset.id; changeQty(id, cart[id]-1); updateCartUI(); }));
+      cartList.querySelectorAll('[data-action=remove]').forEach(b=>b.addEventListener('click', ()=>{ const id=b.dataset.id; removeFromCart(id); updateCartUI(); }));
+    }
+
+    // show details (simple modal)
+    function showDetails(id){ const book = catalog.find(b=>b.id===id); if(!book) return; alert(book.title + "\n\n" + (book.author||'') + "\n" + (book.genre||'') + "\n\n" + (book.desc||'') + "\n\nPrecio: " + formatPrice(book.price)); }
+
+    // admin add
+    document.getElementById('addForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const b = { id: 'b'+Math.random().toString(36).slice(2,9), title:document.getElementById('bTitle').value.trim(), author:document.getElementById('bAuthor').value.trim(), genre:document.getElementById('bGenre').value.trim(), year: Number(document.getElementById('bYear').value)||'', price: Number(document.getElementById('bPrice').value)||0, cover:document.getElementById('bCover').value.trim(), desc:document.getElementById('bDesc').value.trim() };
+      catalog.unshift(b); saveCatalog(); renderCatalog(); e.target.reset(); alert('Libro añadido');
+    });
+
+    document.getElementById('importSample').addEventListener('click', ()=>{ catalog = SAMPLE.slice(); saveCatalog(); renderCatalog(); });
+
+    // reset catalog (clear local storage)
+    document.getElementById('resetBtn').addEventListener('click', ()=>{ if(confirm('¿Eliminar catálogo guardado y restaurar ejemplo?')){ localStorage.removeItem(LS_CATALOG); loadCatalog(); renderCatalog(); } });
+
+    // cart toggle
+    cartToggle.addEventListener('click', ()=>{ sidebar.style.display = (sidebar.style.display==='none' || !sidebar.style.display) ? 'flex' : 'none'; updateCartUI(); });
+
+    // checkout (simulado)
+    checkoutBtn.addEventListener('click', ()=>{
+      if(Object.keys(cart).length===0){ alert('El carrito está vacío'); return; }
+      const total = Object.keys(cart).reduce((s,id)=>{ const b=catalog.find(x=>x.id===id); return s + ((b?.price||0) * cart[id]); },0);
+      if(confirm('Total: '+formatPrice(total)+"\n\nSimular compra?")){
+        cart = {}; saveCart(); updateCartUI(); alert('Compra simulada. Gracias!'); sidebar.style.display='none';
+      }
+    });
+
+    clearCartBtn.addEventListener('click', ()=>{ if(confirm('Vaciar carrito?')){ cart = {}; saveCart(); updateCartUI(); } });
+
+    // show catalog JSON
+    document.getElementById('viewCatalog').addEventListener('click', ()=>{ const data = JSON.stringify(catalog, null, 2); prompt('Catálogo JSON — copiar:', data); });
+
+    // search/sort events
+    searchEl.addEventListener('input', renderCatalog);
+    sortEl.addEventListener('change', renderCatalog);
+
+    // load
+    loadCatalog(); loadCart(); renderCatalog(); updateCartUI();
+
+    // small guard for images that 404
+    window.addEventListener('error', function(e){ const t=e.target||e.srcElement; if(t && t.tagName==='IMG'){ t.style.display='none'; } }, true);
+  </script>
+</body>
+</html>
